@@ -141,6 +141,43 @@ class GenerationFlowTests(AppTestCase):
             self.assertIn(org, text)
             self.assertIn(address, text)
 
+    def test_contract_names_the_college_in_full_and_does_not_mention_two_languages(self):
+        """Legal review of the enterprise side: the college is named in full (no «КОУ»), the preamble does
+        not wrap it in a second «Учреждения образования «…»», and the contract no longer claims to be drawn
+        up in two languages (it is Russian only)."""
+        from pathlib import Path
+
+        from docx import Document
+
+        from app.extensions import db
+        from app.models import CollegeSettings, Contract
+
+        full = "Колледж УО «Каспийский общественный университет»"
+        with self.app.app_context():
+            settings = CollegeSettings.query.first()
+            settings.name_ru = full
+            db.session.commit()
+
+        cid = self.client.post("/api/contracts", json={"student_id": self.sid, "partner_id": self.pid},
+                               headers=self.admin).get_json()["item"]["id"]
+        gen = self.client.post(f"/api/contracts/{cid}/generate", json={}, headers=self.admin)
+        self.assertEqual(gen.status_code, 200, gen.get_json())
+
+        with self.app.app_context():
+            contract = db.session.get(Contract, cid)
+            doc = Document(str(Path(self.app.config["ARCHIVE_FOLDER"]) / contract.docx_path))
+            paragraphs = [p_.text for p_ in doc.paragraphs]
+            text = "\n".join(paragraphs)
+
+        preamble = next(p_ for p_ in paragraphs if "организация образования" in p_ and "с одной стороны" in p_)
+        self.assertTrue(preamble.startswith(full + ", именуемый"), preamble)
+        self.assertNotIn("Учреждения образования", preamble)
+        self.assertGreaterEqual(text.count(full), 2)  # preamble + requisites block
+        self.assertNotIn("КОУ", text)
+        clause = next(p_ for p_ in paragraphs if p_.startswith("15."))
+        self.assertEqual(clause, "15. Настоящий Договор заключается в трёх экземплярах, имеющих одинаковую юридическую силу.")
+        self.assertNotIn("языках", text)
+
 
 if __name__ == "__main__":
     unittest.main()

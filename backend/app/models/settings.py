@@ -7,7 +7,7 @@ class CollegeSettings(db.Model):
     __tablename__ = "college_settings"
 
     id = db.Column(db.Integer, primary_key=True)
-    name_ru = db.Column(db.String(300), default='Колледж УО «КОУ»')
+    name_ru = db.Column(db.String(300), default='Колледж УО «Каспийский общественный университет»')
     name_kz = db.Column(db.String(300), default='«КҚУ» Колледжі білім беру мекемесі')
     director_full_name = db.Column(db.String(200), default="Ануаш Ж.Д.")
     director_basis = db.Column(db.String(200), default="Приказа")

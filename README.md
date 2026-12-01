@@ -109,7 +109,7 @@ frontend/
 ```
 {{ contract.number }}                      ПП-2026-001
 {{ contract.date }}                        31.05.2026
-{{ college.name_ru }}                      Колледж УО «КОУ»
+{{ college.name_ru }}                      Колледж УО «Каспийский общественный университет»
 {{ partner.organization_name }}            ТОО «Allur Auto Centre»
 {{ partner.bin }}                          091240006074
 {{ student.full_name }}                    Иванов Иван Иванович
